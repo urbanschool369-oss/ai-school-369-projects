@@ -1,0 +1,27 @@
+agent-memory-lab: the same conversation, three agents.
+Conversation: 27 turns (19 setup, 8 questions).
+Memory window: top 3 retrieved turns per question; re-ask below similarity 0.15.
+Embedder: REAL MiniLM embeddings (all-MiniLM-L6-v2).
+
+RESULTS (8 questions, each needs one planted fact)
+  agent                    correct  wrong re-asked recall@3
+  A. NO MEMORY                   0      0        8 0/8
+  B. RETRIEVAL MEMORY            4      4        0 8/8
+  C. RETRIEVAL + RECENCY         5      3        0 7/8
+
+MEMORY COST (19 setup turns stored by B and C)
+  B. RETRIEVAL MEMORY: 19 entries, 187 words stored, avg retrieval 67.9 ms per question.
+  C. RETRIEVAL + RECENCY: 19 entries, 187 words stored, avg retrieval 65.1 ms per question.
+  A. NO MEMORY: 0 entries, 0 words stored, nothing to retrieve.
+
+THE STALE-MEMORY TRAP (question: which region are we deploying to?)
+  B. RETRIEVAL MEMORY: wrong (top score 0.68)
+    top memory: user: Deploy to us-west-2 for now, the west region has capacity.
+  C. RETRIEVAL + RECENCY: wrong (top score 0.80)
+    top memory: agent: Channel #incidents-deploy, noted. Ready when you are.
+  The conversation first said us-west-2, then corrected it to us-east-1.
+  Neither retrieval agent got this one right. Agent B answered from the stale turn. Agent C's recency nudge did not fix it: it pushed a recent generic turn above both region turns instead. A flat recency nudge is not a versioning system.
+
+READ IT AS: memory is not recall. Retrieval without time remembers the wrong version just as confidently as the right one. A bigger memory does not fix that; a memory that knows what changed might, and this run shows whether a simple recency nudge was enough.
+
+Done. Same conversation, same 8 questions. Memory is the difference.
