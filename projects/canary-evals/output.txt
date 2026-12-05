@@ -1,0 +1,27 @@
+canary-evals: 20 questions that guard the pipeline.
+Retrieval: deterministic word overlap. No LLM, no API key.
+Pass: expected answer present, old answer absent, grounding source present.
+
+RESULTS
+  index state              canaries  smoke  failed canaries
+  healthy current index    20/20    3/3    none
+  stale index              14/20    3/3    F1, F2, F3, F4, F5, F6
+  partial reindex          15/20    3/3    F1, F2, F3, R4, P5
+  chunking regression      15/20    3/3    F1, F2, F4, F5, P2
+
+FAILURES BY CATEGORY
+  healthy current index    freshness 6/6, retrieval 5/5, grounding 4/4, policy 5/5
+  stale index              freshness 0/6, retrieval 5/5, grounding 4/4, policy 5/5
+  partial reindex          freshness 3/6, retrieval 4/5, grounding 4/4, policy 4/5
+  chunking regression      freshness 2/6, retrieval 5/5, grounding 4/4, policy 4/5
+
+WHAT THE CANARIES CAUGHT
+  Stale index: all 6 changed facts still returned the old answer.
+  Partial reindex: 3 stale facts and 2 missing documents failed.
+  Chunking regression: short chunks kept labels but cut off answers.
+  Smoke test: 3/3 in every state, including the broken ones.
+
+READ IT AS: a smoke test proves the endpoint responds. Canaries prove
+the answers still match the documents and policies you meant to ship.
+
+Done. Same 20 questions. The index state is the difference.
